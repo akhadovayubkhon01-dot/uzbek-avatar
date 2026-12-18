@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { track } from '../lib/analytics'
 
 const TIME_LIMIT = 60
 const BASE_POINTS = 100
@@ -52,6 +53,7 @@ export default function Duels({ language = 'en' }) {
       if (!res.ok) throw new Error(data.error || 'Could not load questions')
 
       setQuestions(data.questions)
+      track('duel_started', { categories: selected, language, questions: data.questions?.length ?? 0 })
       setIndex(0)
       setScore(0)
       setResults([])
@@ -59,6 +61,7 @@ export default function Duels({ language = 'en' }) {
       setTimeLeft(TIME_LIMIT)
       setPhase('playing')
     } catch (err) {
+      track('duel_failed', { categories: selected, language, error: String(err?.message ?? 'unknown').slice(0, 200) })
       setError(err.message)
       setPhase('setup')
     }
@@ -108,6 +111,20 @@ export default function Duels({ language = 'en' }) {
 
     return () => clearInterval(timerRef.current)
   }, [phase, index, chosen, finishQuestion])
+
+  // Analytics: one event when a game ends.
+  useEffect(() => {
+    if (phase !== 'results') return
+    track('duel_finished', {
+      language,
+      categories: selected,
+      score,
+      correct: results.filter((r) => r.correct).length,
+      total: results.length,
+    })
+    // Only the moment the results screen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
 
   const pickAnswer = (optionIndex) => {
     if (chosen !== null) return

@@ -699,6 +699,35 @@
   white-space: pre-wrap;
 }
 
+.message-feedback {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+.feedback-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.feedback-btn:hover,
+.feedback-btn:focus-visible {
+  opacity: 1;
+  background: var(--surface-2);
+}
+
+.feedback-thanks {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
 .typing {
   display: flex;
   gap: 4px;

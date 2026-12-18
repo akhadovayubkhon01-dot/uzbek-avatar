@@ -28,6 +28,7 @@ import {
   saveMessage,
 } from './lib/history'
 import { authLinkError, recoveryLinkInUrl } from './lib/supabase'
+import { identifyUser, track } from './lib/analytics'
 
 // Uzbek speech comes from the local model, which has only a female voice.
 const voiceAvailable = (language, gender) => !(language === 'uz' && gender === 'male')
@@ -151,6 +152,10 @@ export default function App() {
   useEffect(() => onPasswordRecovery(() => setPasswordReset({ linkError: false })), [])
 
   useEffect(() => {
+    identifyUser(user)
+  }, [user])
+
+  useEffect(() => {
     if (!user) {
       setConversations([])
       setConversationId(null)
@@ -196,7 +201,7 @@ export default function App() {
   )
 
   const sendMessage = useCallback(
-    async (text, topicId = activeTopic) => {
+    async (text, topicId = activeTopic, source = 'typed') => {
       const trimmed = text.trim()
       if (!trimmed || loading) return
 
@@ -206,6 +211,18 @@ export default function App() {
       setMessages(nextMessages)
       setInput('')
       setLoading(true)
+
+      // Analytics: counts and lengths only, never the question text.
+      const questionNumber = nextMessages.filter((m) => m.role === 'user').length
+      const analyticsBase = {
+        language,
+        source,
+        topic_id: topicId ?? null,
+        signed_in: Boolean(user),
+        question_number: questionNumber,
+      }
+      track('question_asked', { ...analyticsBase, question_length: trimmed.length })
+      const startedAt = performance.now()
 
       let convId = conversationId
 
@@ -230,8 +247,14 @@ export default function App() {
       try {
         const { content, model } = await chat(nextMessages, language, topicId, teacherName)
 
-        setMessages((prev) => [...prev, { role: 'assistant', content }])
+        setMessages((prev) => [...prev, { role: 'assistant', content, model: model ?? null }])
         setLastModel(model ?? null)
+        track('answer_received', {
+          ...analyticsBase,
+          model: model ?? null,
+          latency_ms: Math.round(performance.now() - startedAt),
+          answer_length: content?.length ?? 0,
+        })
 
         if (convId) {
           saveMessage(convId, 'assistant', content).catch((err) =>
@@ -241,10 +264,16 @@ export default function App() {
 
         if (autoSpeak) readAloud(content)
       } catch (err) {
+        track('answer_failed', {
+          ...analyticsBase,
+          latency_ms: Math.round(performance.now() - startedAt),
+          error: String(err?.message ?? 'unknown').slice(0, 200),
+        })
         setMessages((prev) => [
           ...prev,
           {
             role: 'assistant',
+            error: true,
             content:
               language === 'uz'
                 ? `Xatolik yuz berdi: ${err.message}. Server ishlayotganini tekshiring.`
@@ -281,6 +310,7 @@ export default function App() {
   }
 
   const handleSelectConversation = async (id) => {
+    track('past_chat_opened', { language })
     stopSpeaking()
     closeSidebarOnPhone()
     setConversationId(id)
@@ -299,6 +329,7 @@ export default function App() {
   }
 
   const handleNewChat = () => {
+    track('new_chat_started', { language })
     stopSpeaking()
     closeSidebarOnPhone()
     setConversationId(null)
@@ -329,6 +360,7 @@ export default function App() {
   }
 
   const handleVoiceGenderChange = (gender) => {
+    if (gender !== voiceGender) track('voice_gender_changed', { gender, language })
     setVoiceGender(gender)
     checkVoice(language, gender)
     const suggestion = nameSuggestionFor(gender, teacherName)
@@ -339,6 +371,7 @@ export default function App() {
   // its gender and name when switching. Uzbek speech currently has only a
   // female voice, so sound can't be turned on for "Erkak" in Uzbek.
   const handleLanguageChange = (lang) => {
+    if (lang !== language) track('language_changed', { from: language, to: lang })
     setLanguage(lang)
     writeLanguage(lang)
     checkVoice(lang, voiceGender)
@@ -346,9 +379,11 @@ export default function App() {
 
   const handleToggleSpeak = () => {
     if (!autoSpeak && !voiceAvailable(language, voiceGender)) {
+      track('voice_unavailable_shown', { language, gender: voiceGender })
       setVoiceNotice(true)
       return
     }
+    track('voice_toggled', { enabled: !autoSpeak, language, gender: voiceGender })
     if (autoSpeak) {
       stopSpeaking()
       stopSpeechRef.current?.()
@@ -358,9 +393,25 @@ export default function App() {
 
   const handleTopic = (topic) => {
     setActiveTopic(topic.id)
+    track('topic_selected', { topic_id: topic.id, language })
 
     const prompt = language === 'uz' ? topic.promptUz : topic.promptEn
-    sendMessage(prompt, topic.id)
+    sendMessage(prompt, topic.id, 'topic')
+  }
+
+  // 👍/👎 on an answer. Only the rating and context are sent, not the text.
+  const handleFeedback = (index, rating) => {
+    const msg = messages[index]
+    if (!msg || msg.role !== 'assistant' || msg.feedback) return
+    track('answer_feedback', {
+      rating,
+      language,
+      model: msg.model ?? null,
+      topic_id: activeTopic ?? null,
+      answer_number: messages.slice(0, index + 1).filter((m) => m.role === 'assistant' && !m.welcome).length,
+      signed_in: Boolean(user),
+    })
+    setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, feedback: rating } : m)))
   }
 
   const handleMic = () => {
@@ -377,6 +428,8 @@ export default function App() {
       (transcript) => setInput(transcript),
       () => setListening(false),
     )
+
+    track('mic_used', { language, supported: Boolean(recognition) })
 
     if (!recognition) {
       alert(
@@ -458,6 +511,7 @@ export default function App() {
           loading={loading}
           language={language}
           teacherName={teacherName}
+          onFeedback={handleFeedback}
         />
       </main>
 

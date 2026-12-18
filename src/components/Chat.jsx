@@ -10,7 +10,9 @@ export default function Chat({
   loading,
   language,
   teacherName,
+  onFeedback,
 }) {
+  const isUz = language === 'uz'
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -37,6 +39,36 @@ export default function Chat({
                 : teacherName}
             </span>
             <p>{msg.content}</p>
+            {msg.role === 'assistant' && !msg.welcome && !msg.error && onFeedback && (
+              <div className="message-feedback">
+                {msg.feedback ? (
+                  <span className="feedback-thanks">
+                    {msg.feedback === 'up' ? '👍' : '👎'} {isUz ? 'Rahmat!' : 'Thanks!'}
+                  </span>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="feedback-btn"
+                      onClick={() => onFeedback(i, 'up')}
+                      title={isUz ? 'Foydali javob' : 'Helpful answer'}
+                      aria-label={isUz ? 'Foydali javob' : 'Helpful answer'}
+                    >
+                      👍
+                    </button>
+                    <button
+                      type="button"
+                      className="feedback-btn"
+                      onClick={() => onFeedback(i, 'down')}
+                      title={isUz ? "Noto'g'ri yoki foydasiz javob" : 'Wrong or unhelpful answer'}
+                      aria-label={isUz ? "Noto'g'ri yoki foydasiz javob" : 'Wrong or unhelpful answer'}
+                    >
+                      👎
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         ))}
         {loading && (
