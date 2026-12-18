@@ -31,8 +31,24 @@ export function initAnalytics() {
       },
     })
     started = true
+    markTestBrowserFromLink()
   } catch (err) {
     console.warn('Analytics could not start:', err)
+  }
+}
+
+// Opening the site once with ?internal=1 marks this browser as a test user,
+// so the owner's own testing is left out of the research numbers.
+// The flag is removed from the address bar afterwards.
+function markTestBrowserFromLink() {
+  try {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('internal') !== '1') return
+    posthog.setInternalOrTestUser()
+    url.searchParams.delete('internal')
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+  } catch {
+    // ignore
   }
 }
 
