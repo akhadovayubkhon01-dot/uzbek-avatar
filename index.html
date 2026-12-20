@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>For you</title>
-<meta name="claude:search" content="An animated love note. After a tap, the words I love you in dozens of languages drift through the dark and pack into a glowing pink heart made of words that turns like a card, then pink stargazer lilies grow and bloom in a sparkling dotted style, ending on the message I love you, with soft piano and music-box music. Similar to a digital valentine or a romantic greeting card.">
+<meta name="claude:search" content="An animated love note. After a tap, the words I love you in dozens of languages drift through the dark and pack into a glowing pink heart made of words that turns like a card, then pink stargazer lilies grow and bloom in a sparkling dotted style, ending on the message I love you, with a song playing in the background. Similar to a digital valentine or a romantic greeting card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Great+Vibes&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -253,9 +253,6 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 const mus=document.getElementById('mus'),snd=document.getElementById('snd');
-const LOOP_A=40,LOOP_B=160/3;
-mus.addEventListener('timeupdate',()=>{if(mus.currentTime>=LOOP_B)mus.currentTime-=LOOP_B-LOOP_A});
-mus.addEventListener('ended',()=>{mus.currentTime=LOOP_A;mus.play().catch(()=>{})});
 function playMusic(){try{mus.currentTime=0}catch(e){}const p=mus.play();if(p)p.catch(()=>{})}
 snd.addEventListener('click',()=>{mus.muted=!mus.muted;snd.setAttribute('aria-pressed',mus.muted);snd.setAttribute('aria-label',mus.muted?'Turn music on':'Mute music');document.getElementById('wave').style.display=mus.muted?'none':'';document.getElementById('x').style.display=mus.muted?'':'none';if(!mus.muted&&mus.paused)mus.play().catch(()=>{})});
 function begin(){t0=performance.now();again.classList.remove('on');snd.classList.add('on');if(!running){running=true;requestAnimationFrame(frame)}}
