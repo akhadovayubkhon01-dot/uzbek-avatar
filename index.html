@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>For you</title>
-<meta name="claude:search" content="An animated love note. After a tap, the words I love you in dozens of languages drift through the dark and pack into a glowing pink heart made of words that turns like a card, then pink stargazer lilies grow and bloom in a sparkling dotted style, ending on the message I love you, with a song playing in the background. Similar to a digital valentine or a romantic greeting card.">
+<meta name="claude:search" content="An animated love note. After a tap, the words I love you in dozens of languages drift through the dark and pack into a glowing pink heart made of words that turns like a card, then pink stargazer lilies grow and bloom in a sparkling dotted style, a blue butterfly trails glitter as a wrapped bouquet of lilies and roses appears, with soft caption lines in the corner, ending on the message I love you, with a song playing in the background. Similar to a digital valentine or a romantic greeting card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Great+Vibes&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Cormorant+Garamond:ital,wght@1,500&family=Great+Vibes&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050104;--pink:#ff8cc6;--ink:#ffe3f1}
 *{box-sizing:border-box;min-width:0}
@@ -26,6 +26,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.97)}45%{transform:scale(1.08)}}
 #again{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:10px 22px;border-radius:99px;border:1px solid #ff8cc666;background:#1a0510cc;color:var(--ink);font:600 15px Quicksand,system-ui,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s;backdrop-filter:blur(6px)}
 #again.on{opacity:1;pointer-events:auto}
+#sub{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));margin:0;max-width:min(76vw,360px);padding:10px 16px 11px;border-radius:14px;background:linear-gradient(100deg,rgba(38,6,26,.62),rgba(38,6,26,.18));backdrop-filter:blur(5px);font:italic 500 20px/1.3 "Cormorant Garamond",Georgia,serif;color:#ffe4f2;text-shadow:0 0 14px rgba(255,79,163,.55);letter-spacing:.01em;opacity:0;transition:opacity .6s;pointer-events:none}
+#sub.on{opacity:1}
+#sub span{display:inline-block;margin-right:.26em;opacity:0;transform:translateY(5px);filter:blur(3px);transition:opacity .5s,transform .5s,filter .5s}
+#sub.on span{opacity:1;transform:none;filter:none}
+@media(min-width:700px){#sub{font-size:23px}}
 #snd{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #ff8cc655;background:#1a0510aa;color:#ffd1e8;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity 1s;backdrop-filter:blur(6px)}
 #snd svg{width:22px;height:22px}#snd.on{opacity:.8;pointer-events:auto}#snd:focus-visible{outline:2px solid var(--pink)}
 #again:focus-visible{outline:2px solid var(--pink)}
@@ -36,6 +41,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <b>Something for you</b>
   <span>tap to open · sound on</span>
 </button>
+<p id="sub" aria-live="polite"></p>
 <button id="again" type="button">Watch again</button>
 <button id="snd" type="button" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path id="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button>
 <audio id="mus" src="music.mp3" preload="auto" playsinline></audio>
@@ -171,17 +177,19 @@ function drawSparkles(t){
 
 /* ---------- lilies: real photo layers, shown as glowing dots ---------- */
 const LM={"stems": {"x": 11, "y": 60, "w": 783, "h": 1401, "ax": 410, "ay": 1461}, "bud": {"x": 613, "y": 502, "w": 163, "h": 289, "ax": 655, "ay": 790}, "flowerB": {"x": 6, "y": 489, "w": 557, "h": 537, "ax": 330, "ay": 860}, "flowerA": {"x": 193, "y": 52, "w": 604, "h": 519, "ax": 470, "ay": 470}, "W": 822, "H": 1461, "centers": {"flowerA": [495, 320], "flowerB": [285, 760], "bud": [697, 640]}};
-const IM={};for(const n of['stems','bud','flowerB','flowerA']){const i=new Image();i.src=n+'.webp';IM[n]=i}
+const BQ={W:822,H:1461,x:0,y:35,w:822,h:1395,fx:470,fy:400,lx:640,ly:170};
+const IM={};for(const n of['stems','bud','flowerB','flowerA','bouquet']){const i=new Image();i.src=n+'.webp';IM[n]=i}
 const backOut=x=>{const c=1.4;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
 function layer(g,n,ox,oy,sc,k,rot,reveal){
   const img=IM[n],m=LM[n];if(!img.complete||!img.naturalWidth||k<=0)return;
   const c=LM.centers[n]||[m.ax,m.ay];
   g.save();g.translate(ox+m.ax*sc,oy+m.ay*sc);g.rotate(rot);const s=.2+.8*backOut(k);g.scale(s,s);g.translate(-m.ax*sc,-m.ay*sc);
   if(reveal<1){g.beginPath();g.arc(c[0]*sc,c[1]*sc,Math.max(1,reveal*Math.max(m.w,m.h)*sc),0,7);g.clip()}
-  g.globalAlpha=clamp(k*2.5);g.drawImage(img,m.x*sc,m.y*sc,m.w*sc,m.h*sc);g.restore();
+  g.globalAlpha=clamp(k*2.5)*LILY_A;g.drawImage(img,m.x*sc,m.y*sc,m.w*sc,m.h*sc);g.restore();
 }
+let LILY_A=1;
 function drawScene(t){
-  const g=hx,w=hc.width,h=hc.height,tl=t-12.6;
+  const g=hx,w=hc.width,h=hc.height,tl=t-12.6;LILY_A=1-clamp((t-22.6)/1.6);
   g.globalCompositeOperation='source-over';g.globalAlpha=1;
   const bg=g.createRadialGradient(w/2,h*.5,0,w/2,h*.5,Math.max(w,h)*.7);
   bg.addColorStop(0,'#24071a');bg.addColorStop(1,'#060105');g.fillStyle=bg;g.fillRect(0,0,w,h);
@@ -202,13 +210,98 @@ function drawScene(t){
   if(rev>0&&IM.stems.complete){const m=LM.stems,top=oy+(m.y-30)*sc,bot=oy+LM.H*sc,cy2=bot-(bot-top)*rev;
     g.save();g.beginPath();g.rect(0,cy2,w,h);g.clip();
     const sw=Math.sin(t*.6)*.006*rev;g.translate(ox+m.ax*sc,oy+m.ay*sc);g.rotate(sw);g.translate(-(ox+m.ax*sc),-(oy+m.ay*sc));
-    g.drawImage(IM.stems,ox+m.x*sc,oy+m.y*sc,m.w*sc,m.h*sc);g.restore()}
+    g.globalAlpha=LILY_A;g.drawImage(IM.stems,ox+m.x*sc,oy+m.y*sc,m.w*sc,m.h*sc);g.restore()}
   const sway=a=>Math.sin(t*.7+a)*.02;
+  const lilyA=1-clamp((t-22.6)/1.6);g.globalAlpha=1;if(lilyA<=0){drawBouquet(g,w,h,t);g.globalCompositeOperation='multiply';g.fillStyle='#ffd3ec';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';return}
   const kb=clamp((tl-3.1)/1.6),kB=clamp((tl-3.8)/2.8),kA=clamp((tl-4.7)/2.8);
   layer(g,'bud',ox,oy,sc,kb,(1-kb)*.3+sway(1)*kb,1);
   layer(g,'flowerB',ox,oy,sc,kB,(1-kB)*-.6+sway(2)*kB,easeOut(clamp(kB*1.3)));
   layer(g,'flowerA',ox,oy,sc,kA,(1-kA)*.5+sway(3)*kA,easeOut(clamp(kA*1.3)));
+  if(t>23.6)drawBouquet(g,w,h,t);
   g.globalCompositeOperation='multiply';g.fillStyle='#ffd3ec';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
+}
+
+/* ---------- bouquet scene ---------- */
+let BT=null,maskC=null,maskX=null,maskNoise=null,maskVals=null,mcols=0,mrows=0;
+function bqPlace(w,h){const sc=Math.min(h*.78/BQ.H,w*.9/BQ.W);return{sc,ox:(w-BQ.W*sc)/2,oy:(h-BQ.H*sc)/2+h*.06}}
+function bqZoom(t){const zin=ease(clamp((t-30.6)/3.8)),zout=ease(clamp((t-35.2)/3.2));return 1+1.25*(zin-zout)}
+// transform from bouquet image coords to a target canvas of size w x h
+function bqXY(ix,iy,w,h,t){const p=bqPlace(w,h),z=bqZoom(t),fx=p.ox+BQ.fx*p.sc,fy=p.oy+BQ.fy*p.sc,k=(z-1)/1.25,
+  px=fx+(w/2-fx)*k,py=fy+(h*.45-fy)*k;return[px+((p.ox+ix*p.sc)-fx)*z,py+((p.oy+iy*p.sc)-fy)*z,p.sc*z]}
+function drawBouquet(g,w,h,t){
+  const img=IM.bouquet;if(!img.complete||!img.naturalWidth)return;
+  if(!BT||BT.width!==w||BT.height!==h){BT=mk(w,h)}
+  const b=BT.getContext('2d');b.globalCompositeOperation='copy';b.clearRect(0,0,w,h);b.globalCompositeOperation='source-over';
+  const[x0,y0,s]=bqXY(BQ.x,BQ.y,w,h,t);b.drawImage(img,x0,y0,BQ.w*s,BQ.h*s);
+  const r=clamp((t-24.2)/4.6);
+  if(r<1){
+    if(!maskC||mcols!==cols||mrows!==rows){mcols=cols;mrows=rows;maskC=mk(cols,rows);maskX=maskC.getContext('2d');maskNoise=new Float32Array(cols*rows).map(()=>Math.random());maskVals=new Float32Array(cols*rows)}
+    const id=maskX.createImageData(cols,rows),d=id.data;
+    for(let j=0;j<rows;j++){const yN=j/rows;for(let i=0;i<cols;i++){const q=j*cols+i,v=clamp((r*1.9-(1-yN)*1.05-maskNoise[q]*.55)*4);maskVals[q]=v;d[q*4+3]=v*255}}
+    maskX.putImageData(id,0,0);
+    b.globalCompositeOperation='destination-in';b.imageSmoothingEnabled=false;b.drawImage(maskC,0,0,w,h);b.globalCompositeOperation='source-over';
+  }
+  g.globalAlpha=1;g.drawImage(BT,0,0);
+}
+function drawRevealGlitter(t){
+  const r=clamp((t-24.2)/4.6);if(r<=0||r>=1||!maskVals)return;
+  ctx.globalCompositeOperation='lighter';const cw=W/cols*(cols*cellD/cv.width),chh=H/rows*(rows*cellD/cv.height);
+  for(let n=0;n<70;n++){const q=Math.floor(Math.random()*maskVals.length),v=maskVals[q];if(v<=.05||v>=.9)continue;
+    const i=q%cols,j=(q/cols)|0,z=S*.03*Math.random();ctx.globalAlpha=.9;ctx.drawImage(STAR,i*cw-z/2,j*chh-z/2,z,z)}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+}
+
+/* ---------- butterfly with a glitter trail ---------- */
+const TRAIL=[];
+const WAY=[[22.6,-.15,.82],[23.9,.3,.64],[25.1,.86,.6],[26.3,.78,.26],[27.5,.24,.3],[28.6,.5,.12]];
+const LAND=29.8;
+function crPoint(t){
+  const P=WAY.map(p=>[p[1]*W,p[2]*H]);let i=0;while(i<WAY.length-2&&t>WAY[i+1][0])i++;
+  const u=clamp((t-WAY[i][0])/(WAY[i+1][0]-WAY[i][0])),p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  const f=(a,b,c,d)=>.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);
+  return[f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])];
+}
+function landXY(t){const k=(cols*cellD/D)/hc.width,[x,y]=bqXY(BQ.lx,BQ.ly,hc.width,hc.height,t);return[x*k,y*k]}
+function wing(c,u,flip){
+  c.save();c.scale(flip,1);
+  const gr=c.createRadialGradient(0,0,u*.05,0,0,u*1.3);gr.addColorStop(0,'#c9f2ff');gr.addColorStop(.35,'#38a3ff');gr.addColorStop(.72,'#1a4fd6');gr.addColorStop(1,'#08164a');
+  c.fillStyle=gr;c.strokeStyle='#06102e';c.lineWidth=u*.07;
+  c.beginPath();c.moveTo(u*.05,-u*.08);c.bezierCurveTo(u*.5,-u*1.15,u*1.35,-u*1.05,u*1.25,-u*.28);c.bezierCurveTo(u*1.0,u*.02,u*.4,u*.02,u*.05,u*.04);c.fill();c.stroke();
+  c.beginPath();c.moveTo(u*.05,u*.06);c.bezierCurveTo(u*.9,u*.1,u*1.0,u*.55,u*.62,u*.95);c.bezierCurveTo(u*.4,u*1.1,u*.12,u*.7,u*.03,u*.3);c.fill();c.stroke();
+  c.fillStyle='rgba(255,255,255,.85)';for(const[a,b]of[[1.05,-.55],[.92,-.78],[1.15,-.36]]){c.beginPath();c.arc(u*a,u*b,u*.045,0,7);c.fill()}
+  c.restore();
+}
+function drawButterfly(t){
+  if(t<22.6)return;
+  let x,y,rot=0,flap,u=S*.06;
+  if(t<LAND){
+    if(t<28.6){[x,y]=crPoint(t);const[x2,y2]=crPoint(t+.05);rot=clamp((x2-x)/12,-1,1)*.35}
+    else{const[a,b]=crPoint(28.6),[c,d]=landXY(t),k=ease(clamp((t-28.6)/(LAND-28.6)));x=a+(c-a)*k;y=b+(d-b)*k}
+    flap=Math.abs(Math.cos(t*14));
+    for(let n=0;n<5;n++)TRAIL.push({x:x+rnd(-u*.3,u*.3),y:y+rnd(-u*.2,u*.4),vx:rnd(-20,20),vy:rnd(5,40),b:t,l:rnd(.7,1.6),s:rnd(1,3.2)});
+  }else{[x,y]=landXY(t);u*=Math.max(1,bqZoom(t)*.8);flap=.55+.45*Math.abs(Math.cos(t*2.2))}
+  // trail
+  ctx.globalCompositeOperation='lighter';
+  for(let i=TRAIL.length-1;i>=0;i--){const p=TRAIL[i],a=(t-p.b)/p.l;if(a>=1||a<0){TRAIL.splice(i,1);continue}
+    const dt=t-p.b;ctx.globalAlpha=(1-a)*.9;ctx.fillStyle=i%3?'#9fd8ff':'#ffffff';ctx.fillRect(p.x+p.vx*dt,p.y+p.vy*dt,p.s,p.s)}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  ctx.save();ctx.scale(.25+.75*flap,1);wing(ctx,u,1);wing(ctx,u,-1);ctx.restore();
+  ctx.fillStyle='#0b1022';ctx.beginPath();ctx.ellipse(0,u*.12,u*.07,u*.42,0,0,7);ctx.fill();
+  ctx.strokeStyle='#0b1022';ctx.lineWidth=u*.03;ctx.beginPath();ctx.moveTo(0,-u*.25);ctx.quadraticCurveTo(-u*.1,-u*.55,-u*.2,-u*.62);ctx.moveTo(0,-u*.25);ctx.quadraticCurveTo(u*.1,-u*.55,u*.2,-u*.62);ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- subtitles ---------- */
+const SUBS=[[1.0,4.6,"There are a hundred languages for love…"],[4.9,8.6,"…and every one of them leads to you."],[9.0,12.4,"You are the calm in all my noise."],[13.2,17.2,"Like these lilies, you made something bloom in me."],[17.6,21.8,"Slowly. Quietly. And it never stopped."],[23.2,27.8,"If I could, I'd bring you every flower in the world…"],[28.2,32.8,"…and still none would be as lovely as you."],[33.4,37.4,"Thank you for being you. Thank you for being mine."]];
+const subEl=document.getElementById('sub');let subI=-1;
+function updateSub(t){
+  let i=SUBS.findIndex(s=>t>=s[0]&&t<s[1]);
+  if(i===subI)return;subI=i;subEl.classList.remove('on');
+  if(i<0)return;
+  const line=SUBS[i][2];subEl.innerHTML='';
+  line.split(' ').forEach((w,k)=>{const sp=document.createElement('span');sp.textContent=w;sp.style.transitionDelay=(k*.09)+'s';subEl.appendChild(sp)});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>subEl.classList.add('on')));
 }
 
 function drawLilies(t){
@@ -233,7 +326,7 @@ function drawGlow(t){
 }
 
 function drawText(t){
-  const a=clamp((t-21.8)/1.8);if(a<=0)return;
+  const a=clamp((t-38.2)/1.8);if(a<=0)return;
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.globalAlpha=a;ctx.shadowColor='#ff3d96';ctx.shadowBlur=S*.05;ctx.fillStyle='#ffe1f0';
   const ty=H*.1+S*.02*(1-a);
@@ -248,8 +341,8 @@ function frame(now){
   const t=(now-t0)/1000;
   ctx.setTransform(D,0,0,D,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   ctx.fillStyle='#050104';ctx.fillRect(0,0,W,H);
-  drawLilies(t);drawWords(t);drawGlow(t);drawSparkles(t);drawText(t);
-  if(t>25)again.classList.add('on');
+  drawLilies(t);drawWords(t);drawButterfly(t);drawGlow(t);drawSparkles(t);drawRevealGlitter(t);drawText(t);updateSub(t);
+  if(t>41)again.classList.add('on');
   requestAnimationFrame(frame);
 }
 const mus=document.getElementById('mus'),snd=document.getElementById('snd');
